@@ -12,7 +12,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [18.x, 20.x, 22.x]
+        node-version: [20.x, 22.x]
 
     steps:
     - uses: actions/checkout@v4
@@ -23,12 +23,17 @@ jobs:
         node-version: ${{ matrix.node-version }}
 
     - name: Install Dependencies
-      run: npm install
-
-    - name: Run Syntax Checks
       run: |
-        node -c frontend/js/features/user/quiz-user.js
-        node -c frontend/js/features/user/dashboard.js
+        npm install
+        npm --prefix backend install
+        npm --prefix frontend install
 
-    - name: Run Integrity & Proctoring Tests
-      run: npm test
+    - name: Run Backend Syntax & Integrity Tests
+      run: |
+        node -c backend/server.js
+        npm test
+
+    - name: Run Frontend Build & IntelliSense Tests
+      run: |
+        npm --prefix frontend run build
+        node --test frontend/tests/intellisense.test.mjs
