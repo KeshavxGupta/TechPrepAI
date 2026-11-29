@@ -34,6 +34,12 @@ const dsaProblemSchema = new mongoose.Schema(
       }
     ],
     constraints: [String],
+    hints: [String],
+    editorial: {
+      approach: { type: String, default: '' },
+      timeComplexity: { type: String, default: '' },
+      spaceComplexity: { type: String, default: '' }
+    },
     starterCode: {
       javascript: String,
       python: String,

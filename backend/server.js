@@ -78,18 +78,25 @@ app.use('/api/dsa', require('./server/routes/dsaRoutes'));
 app.use('/api/planner', require('./server/routes/plannerRoutes'));
 app.use('/api/admin', require('./server/routes/adminRoutes'));
 
-// Static Frontend Hosting (Serving HTML, CSS, JS, Pages directly from frontend directory)
-const frontendPath = path.join(__dirname, '../frontend');
-app.use(express.static(frontendPath));
+// Static Frontend Hosting (Serving built React SPA from frontend/dist)
+const fs = require('fs');
+const frontendDistPath = path.join(__dirname, '../frontend/dist');
+const frontendLegacyPath = path.join(__dirname, '../frontend');
+const staticRoot = fs.existsSync(frontendDistPath) ? frontendDistPath : frontendLegacyPath;
+app.use(express.static(staticRoot));
 
 // 404 Handler for undefined API routes
 app.use('/api/*', (req, res) => {
   res.status(404).json({ success: false, message: `API endpoint ${req.originalUrl} not found` });
 });
 
-// Fallback to 404.html for web pages
-app.use((req, res) => {
-  res.status(404).sendFile(path.join(frontendPath, '404.html'));
+// SPA Fallback: serve index.html for client-side React routes
+app.get('*', (req, res) => {
+  const indexFile = path.join(staticRoot, 'index.html');
+  if (fs.existsSync(indexFile)) {
+    return res.sendFile(indexFile);
+  }
+  return res.status(404).send('Frontend build not found. Run npm --prefix frontend run build.');
 });
 
 // Central Error Handling Middleware

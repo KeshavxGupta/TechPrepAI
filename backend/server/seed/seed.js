@@ -6,6 +6,9 @@ const User = require('../models/User');
 const Quiz = require('../models/Quiz');
 const Placement = require('../models/Placement');
 const DsaProblem = require('../models/DsaProblem');
+const EXTRA_DSA_PROBLEMS = require('../data/dsaProblems50');
+const MORE_DSA_PROBLEMS = require('../data/dsaProblemsMore');
+const LEETCODE_200_PROBLEMS = require('../data/dsaProblems200');
 
 const SEED_QUIZZES = [
   {
@@ -251,39 +254,114 @@ const SEED_DSA_PROBLEMS = [
     title: 'Two Sum',
     difficulty: 'Easy',
     category: 'Arrays & Hash Maps',
-    description: 'Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.',
+    description: [
+      'Given an array of integers `nums` and an integer `target`, return the indices of the two distinct numbers in `nums` such that they add up to `target`.',
+      '',
+      'Rules & Guarantees:',
+      '• Each input is guaranteed to have **exactly one** valid solution.',
+      '• You may **not** use the same element twice (i.e., the two returned indices must be different).',
+      '• You can return the answer in any order (`[i, j]` or `[j, i]`).',
+      '',
+      'Follow-up: Can you design an algorithm that runs in better than O(N^2) time complexity? A single-pass hash map lets you check for the complement `target - nums[i]` in O(1) average time.'
+    ].join('\n'),
     examples: [
       {
         input: 'nums = [2,7,11,15], target = 9',
         output: '[0,1]',
-        explanation: 'Because nums[0] + nums[1] == 9, we return [0, 1].'
+        explanation: 'Because nums[0] + nums[1] == 2 + 7 == 9, we return [0, 1].'
+      },
+      {
+        input: 'nums = [3,2,4], target = 6',
+        output: '[1,2]',
+        explanation: 'Because nums[1] + nums[2] == 2 + 4 == 6, we return [1, 2]. Note that using nums[0] twice is not allowed.'
+      },
+      {
+        input: 'nums = [3,3], target = 6',
+        output: '[0,1]',
+        explanation: 'Both elements equal 3 at distinct indices 0 and 1, and 3 + 3 == 6.'
       }
     ],
-    constraints: ['2 <= nums.length <= 10^4', '-10^9 <= nums[i] <= 10^9', '-10^9 <= target <= 10^9'],
+    constraints: ['2 <= nums.length <= 10^4', '-10^9 <= nums[i] <= 10^9', '-10^9 <= target <= 10^9', 'Only one valid answer exists.'],
+    hints: [
+      'A brute-force nested loop checks every pair in O(N^2) time. Can you trade space for O(N) time?',
+      'As you iterate through nums, store each seen value and its index in a Hash Map, and check if (target - nums[i]) already exists in the map.'
+    ],
+    editorial: {
+      approach: 'Traverse the array once while maintaining a hash map from value -> index. For each nums[i], compute complement = target - nums[i]; if complement is in the map, return [map.get(complement), i].',
+      timeComplexity: 'O(N)',
+      spaceComplexity: 'O(N)'
+    },
     starterCode: {
-      javascript: 'function twoSum(nums, target) {\n  const map = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const complement = target - nums[i];\n    if (map.has(complement)) {\n      return [map.get(complement), i];\n    }\n    map.set(nums[i], i);\n  }\n  return [];\n}',
-      python: 'def twoSum(nums: list[int], target: int) -> list[int]:\n    seen = {}\n    for i, num in enumerate(nums):\n        comp = target - num\n        if comp in seen:\n            return [seen[comp], i]\n        seen[num] = i\n    return []',
-      cpp: 'class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        unordered_map<int, int> mp;\n        for(int i = 0; i < nums.size(); i++) {\n            int comp = target - nums[i];\n            if(mp.find(comp) != mp.end()) return {mp[comp], i};\n            mp[nums[i]] = i;\n        }\n        return {};\n    }\n};',
-      java: 'class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        Map<Integer, Integer> map = new HashMap<>();\n        for(int i = 0; i < nums.length; i++) {\n            int complement = target - nums[i];\n            if(map.containsKey(complement)) return new int[] { map.get(complement), i };\n            map.put(nums[i], i);\n        }\n        return new int[]{};\n    }\n}'
-    }
+      javascript: 'function twoSum(nums, target) {\n  // Write your solution here\n}',
+      python: 'def twoSum(nums, target):\n    # Write your solution here\n    pass',
+      cpp: 'class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        // Write your solution here\n        return {};\n    }\n};',
+      java: 'class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Write your solution here\n        return new int[]{};\n    }\n}'
+    },
+    testCases: [
+      { input: '[2,7,11,15]\n9', expectedOutput: '[0,1]', isHidden: false },
+      { input: '[3,2,4]\n6', expectedOutput: '[1,2]', isHidden: false },
+      { input: '[3,3]\n6', expectedOutput: '[0,1]', isHidden: false },
+      { input: '[-1,-2,-3,-4,-5]\n-8', expectedOutput: '[2,4]', isHidden: true },
+      { input: '[0,4,3,0]\n0', expectedOutput: '[0,3]', isHidden: true },
+      { input: '[1,5,9,2]\n11', expectedOutput: '[2,3]', isHidden: true }
+    ]
   },
   {
     problemId: 'valid-parentheses',
     title: 'Valid Parentheses',
     difficulty: 'Easy',
     category: 'Stack',
-    description: 'Given a string `s` containing just the characters `(`, `)`, `{`, `}`, `[` and `]`, determine if the input string is valid.',
+    description: [
+      'Given a string `s` containing only the six bracket characters `(`, `)`, `{`, `}`, `[`, and `]`, determine whether the input string is valid.',
+      '',
+      'An input string is valid if and only if all of the following conditions hold:',
+      '1. Every open bracket must be closed by the **same type** of closing bracket (`()` , `{}`, `[]`).',
+      '2. Open brackets must be closed in the **correct LIFO order** (no interleaving like `"([)]"`).',
+      '3. Every close bracket has a corresponding open bracket of the same type before it, and no unmatched open brackets remain at the end.',
+      '',
+      'Think about how a stack tracks the most recently opened, unclosed bracket as you scan `s` from left to right.'
+    ].join('\n'),
     examples: [
+      {
+        input: 's = "()"',
+        output: 'true',
+        explanation: 'A single pair of parentheses opens and immediately closes.'
+      },
       {
         input: 's = "()[]{}"',
         output: 'true',
-        explanation: 'Every bracket is matched and closed properly.'
+        explanation: 'Each bracket type is opened and closed cleanly in order.'
+      },
+      {
+        input: 's = "(]"',
+        output: 'false',
+        explanation: 'The opening "(" is followed by a mismatched closing "]".'
       }
     ],
-    constraints: ['1 <= s.length <= 10^4', 's consists of parentheses only ()[]{}'],
+    constraints: ['1 <= s.length <= 10^4', 's consists of parentheses only: ()[]{}'],
+    hints: [
+      'Use a stack to store opening brackets as you scan the string from left to right.',
+      'Whenever you encounter a closing bracket, check that the stack is non-empty and its top matches the corresponding opening bracket; at the end, the stack must be empty.'
+    ],
+    editorial: {
+      approach: 'Push opening brackets onto a stack. On each closing bracket, pop the top of the stack and verify it matches the expected opening bracket. Return true only if no mismatch occurred and the stack is empty at the end.',
+      timeComplexity: 'O(N)',
+      spaceComplexity: 'O(N)'
+    },
     starterCode: {
-      javascript: 'function isValid(s) {\n  const stack = [];\n  const map = { ")": "(", "}": "{", "]": "[" };\n  for (let char of s) {\n    if (char in map) {\n      if (stack.pop() !== map[char]) return false;\n    } else {\n      stack.push(char);\n    }\n  }\n  return stack.length === 0;\n}'
-    }
+      javascript: 'function isValid(s) {\n  // Write your solution here\n}',
+      python: 'def isValid(s):\n    # Write your solution here\n    pass',
+      cpp: 'class Solution {\npublic:\n    bool isValid(string s) {\n        // Write your solution here\n        return false;\n    }\n};',
+      java: 'class Solution {\n    public boolean isValid(String s) {\n        // Write your solution here\n        return false;\n    }\n}'
+    },
+    testCases: [
+      { input: '"()"', expectedOutput: 'true', isHidden: false },
+      { input: '"()[]{}"', expectedOutput: 'true', isHidden: false },
+      { input: '"(]"', expectedOutput: 'false', isHidden: false },
+      { input: '"([)]"', expectedOutput: 'false', isHidden: true },
+      { input: '"{[]}"', expectedOutput: 'true', isHidden: true },
+      { input: '"("', expectedOutput: 'false', isHidden: true }
+    ]
   }
 ];
 
@@ -352,13 +430,43 @@ async function seedDatabase() {
     }
   }
 
-  // 5. Seed DSA Problems
-  for (const prob of SEED_DSA_PROBLEMS) {
-    const exists = await DsaProblem.findOne({ problemId: prob.problemId });
-    if (!exists) {
-      await DsaProblem.create(prob);
-      console.log(`[Seed] DSA Problem added: ${prob.title}`);
+  // 5. Seed DSA Problems (bulk deduplicated insert + sync testCases)
+  const allDsaProblems = [...SEED_DSA_PROBLEMS, ...EXTRA_DSA_PROBLEMS, ...MORE_DSA_PROBLEMS, ...LEETCODE_200_PROBLEMS];
+  const existingDocs = await DsaProblem.find().select('problemId').lean();
+  const existingSet = new Set(existingDocs.map((d) => d.problemId));
+  const seenInSeed = new Set();
+  const toInsert = [];
+  const toUpdate = [];
+  for (const prob of allDsaProblems) {
+    if (seenInSeed.has(prob.problemId)) continue;
+    seenInSeed.add(prob.problemId);
+    if (!existingSet.has(prob.problemId)) {
+      toInsert.push(prob);
+    } else {
+      toUpdate.push({
+        updateOne: {
+          filter: { problemId: prob.problemId },
+          update: {
+            $set: {
+              description: prob.description,
+              examples: prob.examples || [],
+              hints: prob.hints || [],
+              editorial: prob.editorial || {},
+              starterCode: prob.starterCode || {},
+              testCases: prob.testCases || []
+            }
+          }
+        }
+      });
     }
+  }
+  if (toInsert.length > 0) {
+    await DsaProblem.insertMany(toInsert);
+    console.log(`[Seed] Inserted ${toInsert.length} new unique DSA problems.`);
+  }
+  if (toUpdate.length > 0) {
+    await DsaProblem.bulkWrite(toUpdate);
+    console.log(`[Seed] Updated testCases on ${toUpdate.length} existing DSA problems.`);
   }
 
   console.log('[Seed] Database seeding completed successfully!');

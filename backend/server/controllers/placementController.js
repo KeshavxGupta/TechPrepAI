@@ -7,19 +7,37 @@ exports.getPlacements = async (req, res, next) => {
   try {
     const { email } = req.query;
 
-    let query = {};
-    if (email) {
-      // Return drives that are master (studentEmail is null) or specific to this student
-      query = {
-        $or: [
-          { studentEmail: null },
-          { studentEmail: email.toLowerCase() }
-        ]
-      };
+    if (!email) {
+      // Admin / global catalog: only master drives (exclude per-student cloned copies)
+      const placements = await Placement.find({ studentEmail: null }).sort({ createdAt: -1 });
+      return res.status(200).json({ success: true, count: placements.length, placements });
     }
 
-    const placements = await Placement.find(query).sort({ createdAt: -1 });
-    res.status(200).json({ success: true, count: placements.length, placements });
+    const cleanEmail = email.toLowerCase();
+    const [masterDrives, studentDrives] = await Promise.all([
+      Placement.find({ studentEmail: null }).sort({ createdAt: -1 }).lean(),
+      Placement.find({ studentEmail: cleanEmail }).sort({ createdAt: -1 }).lean()
+    ]);
+
+    // Deduplicate: prefer student's tracked copy over the uncloned master drive
+    const seenKeys = new Set();
+    const merged = [];
+    for (const d of studentDrives) {
+      const key = `${(d.company || '').toLowerCase()}::${(d.role || '').toLowerCase()}`;
+      seenKeys.add(key);
+      merged.push(d);
+    }
+    for (const m of masterDrives) {
+      const key = `${(m.company || '').toLowerCase()}::${(m.role || '').toLowerCase()}`;
+      const prefix = `${m.customId || m._id}_`;
+      const hasClone = studentDrives.some((s) => s.customId && s.customId.startsWith(prefix));
+      if (!seenKeys.has(key) && !hasClone) {
+        seenKeys.add(key);
+        merged.push(m);
+      }
+    }
+
+    res.status(200).json({ success: true, count: merged.length, placements: merged });
   } catch (error) {
     next(error);
   }
@@ -181,15 +199,44 @@ exports.updatePlacementStatus = async (req, res, next) => {
       update.appliedDate = new Date().toISOString().split('T')[0];
     }
 
-    let placement = await Placement.findOneAndUpdate(query, { $set: update }, { new: true });
+    let placement = await Placement.findOne(query);
 
     if (!placement && id.match(/^[0-9a-fA-F]{24}$/)) {
-      placement = await Placement.findByIdAndUpdate(id, { $set: update }, { new: true });
+      placement = await Placement.findById(id);
     }
 
     if (!placement) {
       return res.status(404).json({ success: false, message: 'Placement drive not found' });
     }
+
+    if (!placement.studentEmail && studentEmail) {
+      // Clone master drive for this student instead of mutating the shared master record
+      const cleanEmail = studentEmail.toLowerCase();
+      const clonedCustomId = `${placement.customId || placement._id}_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
+      const cloned = await Placement.findOneAndUpdate(
+        { customId: clonedCustomId, studentEmail: cleanEmail },
+        {
+          $set: {
+            company: placement.company,
+            role: placement.role,
+            package: placement.package,
+            deadline: placement.deadline,
+            interviewDate: placement.interviewDate,
+            eligibility: placement.eligibility,
+            location: placement.location,
+            link: placement.link,
+            notes: placement.notes,
+            studentEmail: cleanEmail,
+            ...update
+          }
+        },
+        { new: true, upsert: true }
+      );
+      return res.status(200).json({ success: true, message: `Status updated to ${status}`, placement: cloned });
+    }
+
+    Object.assign(placement, update);
+    await placement.save();
 
     res.status(200).json({ success: true, message: `Status updated to ${status}`, placement });
   } catch (error) {
