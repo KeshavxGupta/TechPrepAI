@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: 'fa-gauge-high', color: 'text-blue-500' },
   { to: '/dsa-ide', label: 'DSA Code IDE', icon: 'fa-code', color: 'text-emerald-500' },
   { to: '/quiz-user', label: 'Quizzes', icon: 'fa-clipboard-question', color: 'text-amber-500' },
+  { to: '/interviews', label: 'Mock Interviews', icon: 'fa-microphone-lines', color: 'text-indigo-500' },
   { to: '/resume-builder', label: 'ATS Resume Builder', icon: 'fa-file-lines', color: 'text-purple-500' },
   { to: '/placements', label: 'Placement Tracker', icon: 'fa-briefcase', color: 'text-cyan-500' },
   { to: '/planner', label: 'Daily Planner', icon: 'fa-calendar-check', color: 'text-rose-500' }

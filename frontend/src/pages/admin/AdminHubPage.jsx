@@ -6,6 +6,7 @@ import TechPrepAPI from '../../services/api';
 import AdminSidebar from '../../components/layout/AdminSidebar';
 import AdminOverviewTab from '../../components/admin/AdminOverviewTab';
 import AdminQuizzesTab from '../../components/admin/AdminQuizzesTab';
+import AdminInterviewsTab from '../../components/admin/AdminInterviewsTab';
 import AdminPlacementsTab from '../../components/admin/AdminPlacementsTab';
 import AdminUsersTab from '../../components/admin/AdminUsersTab';
 import AdminProfileTab from '../../components/admin/AdminProfileTab';
@@ -18,7 +19,7 @@ export default function AdminHubPage() {
   const initialTab = useMemo(() => {
     const p = new URLSearchParams(search || '');
     const t = p.get('tab');
-    return ['overview', 'quizzes', 'placements', 'users', 'profile'].includes(t) ? t : 'overview';
+    return ['overview', 'quizzes', 'interviews', 'placements', 'users', 'profile'].includes(t) ? t : 'overview';
   }, [search]);
 
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -148,6 +149,7 @@ export default function AdminHubPage() {
           {activeTab === 'quizzes' && (
             <AdminQuizzesTab quizzes={quizzes} setQuizzes={setQuizzes} onSaved={loadAll} />
           )}
+          {activeTab === 'interviews' && <AdminInterviewsTab />}
           {activeTab === 'placements' && (
             <AdminPlacementsTab
               placements={placements}

@@ -6,6 +6,7 @@ import { Link, useRouter } from '../../context/RouterContext';
 const HUB_TABS = [
   { id: 'overview', label: 'Overview & Telemetry', icon: 'fa-chart-line' },
   { id: 'quizzes', label: 'Quiz Management', icon: 'fa-sliders' },
+  { id: 'interviews', label: 'Mock Interviews', icon: 'fa-microphone-lines' },
   { id: 'placements', label: 'Placement Drives', icon: 'fa-briefcase' },
   { id: 'users', label: 'User Management', icon: 'fa-users' },
 ];
