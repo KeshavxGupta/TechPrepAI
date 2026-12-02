@@ -229,6 +229,27 @@ export const TechPrepAPI = {
   togglePinNote: (id) => request(`/planner/notes/${id}/pin`, { method: 'PATCH' }),
   deleteNote: (id) => request(`/planner/notes/${id}`, { method: 'DELETE' }),
 
+  // Mock Interviews
+  getInterviews: (activeOnly = false) =>
+    request(`/interviews${activeOnly ? '?activeOnly=true' : ''}`),
+  createInterview: (interviewData) =>
+    request('/interviews', { method: 'POST', body: JSON.stringify(interviewData) }),
+  updateInterview: (id, interviewData) =>
+    request(`/interviews/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(interviewData) }),
+  deleteInterview: (id) =>
+    request(`/interviews/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  submitInterviewAttempt: (attemptData) =>
+    request('/interviews/attempts', { method: 'POST', body: JSON.stringify(attemptData) }),
+  getAllInterviewAttempts: () =>
+    request('/interviews/attempts'),
+  getUserInterviewAttempts: (email) =>
+    request(`/interviews/attempts/user/${encodeURIComponent(email || getCurrentUserEmail())}`),
+  updateInterviewAttemptFeedback: (id, feedbackData) =>
+    request(`/interviews/attempts/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(feedbackData)
+    }),
+
   // Admin & Health
   getAdminTelemetry: () => request('/admin/telemetry'),
   pingKeepAlive: () => request('/keepalive'),

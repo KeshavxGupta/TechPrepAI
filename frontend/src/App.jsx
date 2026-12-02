@@ -19,6 +19,7 @@ const DashboardPage = lazy(() => import('./pages/user/DashboardPage'));
 const PlacementsPage = lazy(() => import('./pages/user/PlacementsPage'));
 const PlannerPage = lazy(() => import('./pages/user/PlannerPage'));
 const QuizUserPage = lazy(() => import('./pages/user/QuizUserPage'));
+const MockInterviewPage = lazy(() => import('./pages/user/MockInterviewPage'));
 
 const AdminHubPage = lazy(() => import('./pages/admin/AdminHubPage'));
 const AdminDsaPage = lazy(() => import('./pages/admin/AdminDsaPage'));
@@ -39,6 +40,7 @@ const ROUTES = {
   '/placements': PlacementsPage,
   '/planner': PlannerPage,
   '/quiz-user': QuizUserPage,
+  '/interviews': MockInterviewPage,
   '/resume-builder': DashboardPage,
   '/admin': AdminHubPage,
   '/admin/dsa': AdminDsaPage,

@@ -77,6 +77,7 @@ app.use('/api/resumes', require('./server/routes/resumeRoutes'));
 app.use('/api/dsa', require('./server/routes/dsaRoutes'));
 app.use('/api/planner', require('./server/routes/plannerRoutes'));
 app.use('/api/admin', require('./server/routes/adminRoutes'));
+app.use('/api/interviews', require('./server/routes/interviewRoutes'));
 
 // Static Frontend Hosting (Serving built React SPA from frontend/dist)
 const fs = require('fs');
