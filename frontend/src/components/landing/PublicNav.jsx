@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useRouter } from '../../context/RouterContext';
 import { useTheme } from '../../context/ThemeContext';
+import { preloadRoute } from '../../App';
 
 const NAV_LINKS = [
   { to: '/docs', label: 'Docs' },
@@ -11,11 +12,12 @@ const NAV_LINKS = [
 export default function PublicNav() {
   const { pathname } = useRouter();
   const { isDark, toggleTheme } = useTheme();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 bg-surface-primary/90 subtle-glass border-b border-neutral-200 dark:border-neutral-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
+        <div className="flex items-center justify-between h-16 gap-3">
           <Link to="/" className="flex items-center gap-3 cursor-pointer select-none group shrink-0">
             <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-[#0D1520] border border-[#00FFC2]/30 shadow-[0_0_15px_rgba(0,255,194,0.15)] shrink-0">
               <svg className="w-6 h-6 text-[#00FFC2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -30,7 +32,7 @@ export default function PublicNav() {
               </svg>
             </div>
             <div className="flex flex-col text-left">
-              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-neutral-900 dark:text-white leading-none">
+              <span className="text-base sm:text-xl font-extrabold tracking-tight text-neutral-900 dark:text-white leading-none">
                 TechPrep <span className="text-[#00FFC2]">AI</span>
               </span>
               <span className="text-[8px] sm:text-[9px] font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase mt-0.5">
@@ -46,6 +48,8 @@ export default function PublicNav() {
                 <Link
                   key={to}
                   to={to}
+                  onMouseEnter={() => preloadRoute(to)}
+                  onFocus={() => preloadRoute(to)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
                     active
                       ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
@@ -58,7 +62,7 @@ export default function PublicNav() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={toggleTheme}
@@ -80,19 +84,67 @@ export default function PublicNav() {
 
             <Link
               to="/login"
-              className="px-3 py-1.5 text-xs font-semibold rounded-md border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              className="hidden sm:inline-flex px-3 py-1.5 text-xs font-semibold rounded-md border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
             >
               Log in
             </Link>
             <Link
               to="/signup"
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-md bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 hover:opacity-90 transition-opacity"
+              className="hidden sm:inline-flex px-3.5 py-1.5 text-xs font-semibold rounded-md bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 hover:opacity-90 transition-opacity"
+            >
+              Sign up
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="md:hidden p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 text-xs"
+              aria-label="Toggle navigation menu"
+            >
+              <i className={`fas ${mobileOpen ? 'fa-times' : 'fa-bars'}`} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <div className="md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-surface-primary px-4 py-3 space-y-2">
+          <div className="flex flex-col space-y-1">
+            {NAV_LINKS.map(({ to, label }) => {
+              const active = pathname === to;
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={() => setMobileOpen(false)}
+                  className={`px-3 py-2 text-xs font-semibold rounded-lg ${
+                    active
+                      ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
+                      : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-neutral-200 dark:border-neutral-800 sm:hidden">
+            <Link
+              to="/login"
+              onClick={() => setMobileOpen(false)}
+              className="py-2 text-center text-xs font-semibold rounded-lg border border-neutral-300 dark:border-neutral-700"
+            >
+              Log in
+            </Link>
+            <Link
+              to="/signup"
+              onClick={() => setMobileOpen(false)}
+              className="py-2 text-center text-xs font-semibold rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-950"
             >
               Sign up
             </Link>
           </div>
         </div>
-      </div>
+      )}
     </header>
   );
 }

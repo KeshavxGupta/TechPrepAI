@@ -246,9 +246,9 @@ export default function ResumeBuilderPage({ embedded = false }) {
   const activeLayout = activeTemplateObj?.layoutType || resume.template || 'silicon_valley';
 
   return (
-    <div className={`bg-surface-primary text-neutral-900 dark:text-neutral-100 overflow-hidden flex flex-col antialiased ${embedded ? 'flex-1 h-[calc(100vh-3.75rem)]' : 'h-screen'}`}>
+    <div className={`bg-surface-primary text-neutral-900 dark:text-neutral-100 overflow-x-hidden lg:overflow-hidden flex flex-col antialiased ${embedded ? 'flex-1 min-h-[calc(100vh-3.75rem)] lg:h-[calc(100vh-3.75rem)]' : 'min-h-screen lg:h-screen'}`}>
       {/* Header */}
-      <header className="h-14 border-b border-neutral-200 dark:border-neutral-800 bg-surface-primary/95 subtle-glass px-4 flex items-center justify-between shrink-0 no-print gap-2">
+      <header className="min-h-[3.5rem] py-2 border-b border-neutral-200 dark:border-neutral-800 bg-surface-primary/95 subtle-glass px-3 sm:px-4 flex flex-wrap items-center justify-between shrink-0 no-print gap-2">
         <div className="flex items-center gap-3 min-w-0">
           {!embedded && (
             <Link to="/" className="flex items-center gap-2 shrink-0">
@@ -271,7 +271,7 @@ export default function ResumeBuilderPage({ embedded = false }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button
             onClick={handleSave}
             disabled={saving}

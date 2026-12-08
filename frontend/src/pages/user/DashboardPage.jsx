@@ -404,10 +404,10 @@ export default function DashboardPage() {
   );
 
   return (
-    <div className={`bg-surface-primary text-neutral-900 dark:text-neutral-100 flex antialiased bg-grid-pattern ${activeTab === 'dsa' ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
+    <div className={`bg-surface-primary text-neutral-900 dark:text-neutral-100 flex antialiased bg-grid-pattern ${activeTab === 'dsa' ? 'min-h-screen lg:h-screen lg:overflow-hidden' : 'min-h-screen'}`}>
       <UserSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className={`flex-1 flex flex-col max-w-full ${activeTab === 'dsa' ? 'h-screen min-h-0 overflow-hidden' : 'min-h-screen overflow-x-hidden'}`}>
+      <div className={`flex-1 flex flex-col max-w-full ${activeTab === 'dsa' ? 'min-h-screen lg:h-screen lg:min-h-0 lg:overflow-hidden' : 'min-h-screen overflow-x-hidden'}`}>
         <header className="sticky top-0 z-20 bg-surface-primary/90 subtle-glass border-b border-neutral-200 dark:border-neutral-800 w-full">
           <div className="px-4 sm:px-6 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -520,6 +520,13 @@ export default function DashboardPage() {
                       <span>Resume Builder</span>
                     </Link>
                     <Link
+                      to="/interviews"
+                      className="px-3.5 py-2 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/15 transition-colors flex items-center gap-1.5"
+                    >
+                      <i className="fas fa-microphone-lines text-[11px]" />
+                      <span>Mock Interviews</span>
+                    </Link>
+                    <Link
                       to="/planner"
                       className="px-3.5 py-2 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/15 transition-colors flex items-center gap-1.5"
                     >
@@ -537,7 +544,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                 <Link
                   to="/quiz-user"
                   className="group p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-blue-500/50 transition-all"

@@ -285,7 +285,7 @@ export default function MockInterviewPage() {
       <div className="flex-1 flex flex-col min-h-screen max-w-full overflow-x-hidden">
         {/* Top Header */}
         <header className="sticky top-0 z-20 bg-surface-primary/90 subtle-glass border-b border-neutral-200 dark:border-neutral-800 w-full">
-          <div className="px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+          <div className="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -295,12 +295,12 @@ export default function MockInterviewPage() {
               >
                 <i className="fas fa-bars" />
               </button>
-              <span className="text-xs font-semibold text-neutral-500">
+              <span className="text-xs font-semibold text-neutral-500 truncate max-w-[200px] sm:max-w-none">
                 {view === 'session' ? `Active Interview • ${activeInterview?.title}` : 'AI & Peer Mock Interview Studio'}
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {view === 'session' && (
                 <>
                   <div
@@ -688,7 +688,7 @@ export default function MockInterviewPage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
                   {questions.map((_, i) => {
                     const answered = Boolean(answersMap[i] && answersMap[i].trim());
                     return (
@@ -746,7 +746,7 @@ export default function MockInterviewPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-xl bg-surface-secondary/70 border border-neutral-200 dark:border-neutral-800">
                   <div className="text-[10px] font-mono uppercase text-neutral-400">Answered</div>
                   <div className="font-bold font-mono mt-0.5">

@@ -232,15 +232,15 @@ export default function QuizUserPage() {
 
       <div className="flex-1 flex flex-col min-h-screen max-w-full overflow-x-hidden">
         <header className="sticky top-0 z-20 bg-surface-primary/90 subtle-glass border-b border-neutral-200 dark:border-neutral-800 w-full">
-          <div className="px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+          <div className="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-3">
-              <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800">
+              <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800" aria-label="Open menu">
                 <i className="fas fa-bars" />
               </button>
               <span className="text-xs font-semibold text-neutral-500">Strict Examination Environment</span>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {view === 'exam' && (
                 <>
                   <div
@@ -571,7 +571,7 @@ export default function QuizUserPage() {
                     {Object.keys(answers).length}/{questions.length} done
                   </span>
                 </div>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
                   {questions.map((_, i) => {
                     const answered = answers[i] !== undefined;
                     return (
@@ -637,7 +637,7 @@ export default function QuizUserPage() {
                 <span className="text-3xl font-extrabold font-mono">{resultSummary.percentage}%</span>
                 <span className="text-[10px] font-mono uppercase text-neutral-400">Score</span>
               </div>
-              <div className="grid grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-xl bg-surface-secondary/70 border border-neutral-200 dark:border-neutral-800">
                   <div className="text-[10px] font-mono uppercase text-neutral-400">Correct</div>
                   <div className="font-bold font-mono mt-0.5">

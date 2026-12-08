@@ -92,6 +92,7 @@ export default function DsaIdePage({ embedded = false }) {
   const [submitting, setSubmitting] = useState(false);
 
   const [showExplorer, setShowExplorer] = useState(false);
+  const [mobilePane, setMobilePane] = useState('problem'); // 'problem' | 'editor'
   const [explorerSearch, setExplorerSearch] = useState('');
   const [explorerDiff, setExplorerDiff] = useState('ALL');
   const [explorerCat, setExplorerCat] = useState('ALL');
@@ -353,7 +354,7 @@ export default function DsaIdePage({ embedded = false }) {
 
   return (
     <div className={`bg-surface-primary text-neutral-900 dark:text-neutral-100 flex flex-col antialiased ${embedded ? 'flex-1 min-h-0' : 'min-h-screen'}`}>
-      <header className="h-14 border-b border-neutral-200 dark:border-neutral-800 bg-surface-primary/95 subtle-glass px-4 flex items-center justify-between gap-3 shrink-0">
+      <header className="min-h-[3.5rem] py-2 border-b border-neutral-200 dark:border-neutral-800 bg-surface-primary/95 subtle-glass px-3 sm:px-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           {!embedded && (
             <Link to="/" className="flex items-center gap-2 select-none shrink-0">
@@ -456,9 +457,33 @@ export default function DsaIdePage({ embedded = false }) {
         )}
       </header>
 
-      <div className={`flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 overflow-hidden ${embedded ? 'h-[calc(100vh-7.25rem)]' : 'h-[calc(100vh-3.5rem)]'}`}>
+      {/* Mobile Pane Switcher */}
+      <div className="lg:hidden grid grid-cols-2 border-b border-neutral-200 dark:border-neutral-800 bg-surface-secondary text-xs font-semibold shrink-0">
+        <button
+          type="button"
+          onClick={() => setMobilePane('problem')}
+          className={`py-2.5 flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
+            mobilePane === 'problem' ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-surface-primary/50' : 'border-transparent text-neutral-500'
+          }`}
+        >
+          <i className="fas fa-file-lines text-[11px]" />
+          <span>Problem</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobilePane('editor')}
+          className={`py-2.5 flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
+            mobilePane === 'editor' ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-surface-primary/50' : 'border-transparent text-neutral-500'
+          }`}
+        >
+          <i className="fas fa-code text-[11px]" />
+          <span>Code &amp; Run</span>
+        </button>
+      </div>
+
+      <div className={`flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 lg:overflow-hidden ${embedded ? 'lg:h-[calc(100vh-7.25rem)]' : 'lg:h-[calc(100vh-3.5rem)]'}`}>
         {/* Left Panel */}
-        <div className="lg:col-span-5 flex flex-col border-r border-neutral-200 dark:border-neutral-800 bg-surface-elevated overflow-hidden h-full">
+        <div className={`lg:col-span-5 flex-col border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-neutral-800 bg-surface-elevated overflow-hidden lg:h-full ${mobilePane === 'problem' ? 'flex min-h-[65vh] lg:min-h-0' : 'hidden lg:flex'}`}>
           <div className="flex items-center gap-1 border-b border-neutral-200 dark:border-neutral-800 bg-surface-secondary px-3 py-2 shrink-0">
             {[
               { id: 'description', label: 'Description', icon: 'fa-file-lines' },
@@ -666,8 +691,8 @@ export default function DsaIdePage({ embedded = false }) {
         </div>
 
         {/* Right Panel: Editor & Terminal */}
-        <div className="lg:col-span-7 flex flex-col bg-surface-primary overflow-hidden h-full">
-          <div className="h-11 px-4 border-b border-neutral-200 dark:border-neutral-800 bg-surface-secondary flex items-center justify-between shrink-0 text-xs">
+        <div className={`lg:col-span-7 flex-col bg-surface-primary overflow-hidden lg:h-full ${mobilePane === 'editor' ? 'flex min-h-[75vh] lg:min-h-0' : 'hidden lg:flex'}`}>
+          <div className="min-h-[2.75rem] py-1.5 px-3 sm:px-4 border-b border-neutral-200 dark:border-neutral-800 bg-surface-secondary flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
             <div className="flex items-center gap-2.5">
               <span className="font-mono text-neutral-500 font-semibold flex items-center gap-1.5">
                 <i className="fas fa-code text-blue-500" />
