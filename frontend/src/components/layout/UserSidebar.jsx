@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Link, useRouter } from '../../context/RouterContext';
+import { preloadRoute } from '../../App';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: 'fa-gauge-high', color: 'text-blue-500' },
@@ -161,6 +162,8 @@ export default function UserSidebar({ isOpen: controlledOpen, onClose }) {
                   key={item.to}
                   to={item.to}
                   onClick={close}
+                  onMouseEnter={() => preloadRoute(item.to)}
+                  onFocus={() => preloadRoute(item.to)}
                   title={item.label}
                   className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-all ${
                     collapsed ? 'lg:justify-center lg:px-2' : ''

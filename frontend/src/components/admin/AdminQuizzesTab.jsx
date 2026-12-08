@@ -1,6 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import * as XLSX from 'xlsx';
-import mammoth from 'mammoth';
 import { useToast } from '../../context/ToastContext';
 import TechPrepAPI from '../../services/api';
 
@@ -98,6 +96,7 @@ export default function AdminQuizzesTab({ quizzes, setQuizzes, onSaved }) {
     try {
       let imported = [];
       if (['xlsx', 'xls', 'csv'].includes(ext)) {
+        const XLSX = await import('xlsx');
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
@@ -115,6 +114,7 @@ export default function AdminQuizzesTab({ quizzes, setQuizzes, onSaved }) {
           });
         }
       } else if (ext === 'docx') {
+        const mammoth = await import('mammoth');
         const buf = await file.arrayBuffer();
         const result = await mammoth.extractRawText({ arrayBuffer: buf });
         imported = parseAikenQuestions(result.value);

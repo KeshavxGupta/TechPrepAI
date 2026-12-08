@@ -5,6 +5,14 @@ const DsaDraft = require('../models/DsaDraft');
 const PlannerTask = require('../models/PlannerTask');
 const User = require('../models/User');
 
+// In-memory cache for unfiltered DSA problem bank (invalidated on admin create/delete)
+const DSA_CACHE_TTL_MS = 60 * 1000;
+const dsaProblemsCache = new Map();
+
+function invalidateDsaProblemsCache() {
+  dsaProblemsCache.clear();
+}
+
 async function isAdminRequest(req) {
   try {
     if (req.user?.role === 'admin') return true;
@@ -47,6 +55,24 @@ exports.getProblems = async (req, res, next) => {
 
     const showHidden = includeHidden === 'true' && (await isAdminRequest(req));
     const projection = metaOnly === 'true' ? 'problemId title difficulty category tags acceptanceRate' : '';
+    const isUnfilteredList =
+      page === undefined &&
+      limit === undefined &&
+      (!difficulty || difficulty === 'All') &&
+      (!category || category === 'All') &&
+      !search;
+
+    if (isUnfilteredList) {
+      const cacheKey = `${metaOnly === 'true' ? 'meta' : 'full'}:${showHidden ? 'admin' : 'public'}`;
+      const cached = dsaProblemsCache.get(cacheKey);
+      if (cached && Date.now() - cached.timestamp < DSA_CACHE_TTL_MS) {
+        return res.status(200).json({ success: true, count: cached.problems.length, problems: cached.problems, cached: true });
+      }
+      const docs = await DsaProblem.find(filter).select(projection).sort({ problemId: 1 }).lean();
+      const problems = showHidden ? docs : docs.map(stripHiddenCases);
+      dsaProblemsCache.set(cacheKey, { problems, timestamp: Date.now() });
+      return res.status(200).json({ success: true, count: problems.length, problems });
+    }
 
     if (page !== undefined || limit !== undefined) {
       const pageNum = Math.max(1, parseInt(page, 10) || 1);
@@ -127,6 +153,7 @@ exports.createProblem = async (req, res, next) => {
       starterCode: starterCode || {},
       testCases: Array.isArray(testCases) ? testCases : []
     });
+    invalidateDsaProblemsCache();
     res.status(201).json({ success: true, problem });
   } catch (error) {
     next(error);
@@ -143,6 +170,7 @@ exports.deleteProblem = async (req, res, next) => {
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'Problem not found' });
     }
+    invalidateDsaProblemsCache();
     res.status(200).json({ success: true, message: 'Problem deleted' });
   } catch (error) {
     next(error);

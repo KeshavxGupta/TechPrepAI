@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Link, useRouter } from '../../context/RouterContext';
+import { preloadRoute } from '../../App';
 
 const HUB_TABS = [
   { id: 'overview', label: 'Overview & Telemetry', icon: 'fa-chart-line' },
@@ -140,6 +141,8 @@ export default function AdminSidebar({ isOpen = false, onClose, activeTab, onSel
                 to="/admin/dsa"
                 title="DSA Problem Studio"
                 onClick={onClose}
+                onMouseEnter={() => preloadRoute('/admin/dsa')}
+                onFocus={() => preloadRoute('/admin/dsa')}
                 className={navLinkClass(pathname === '/admin/dsa')}
               >
                 <i className="fas fa-code w-4 text-center" />
@@ -150,6 +153,8 @@ export default function AdminSidebar({ isOpen = false, onClose, activeTab, onSel
                 to="/admin/resume-studio"
                 title="Resume & ATS Studio"
                 onClick={onClose}
+                onMouseEnter={() => preloadRoute('/admin/resume-studio')}
+                onFocus={() => preloadRoute('/admin/resume-studio')}
                 className={navLinkClass(pathname === '/admin/resume-studio')}
               >
                 <i className="fas fa-file-alt w-4 text-center" />
@@ -160,6 +165,8 @@ export default function AdminSidebar({ isOpen = false, onClose, activeTab, onSel
                 to="/dashboard"
                 title="Student Dashboard"
                 onClick={onClose}
+                onMouseEnter={() => preloadRoute('/dashboard')}
+                onFocus={() => preloadRoute('/dashboard')}
                 className={navLinkClass(false)}
               >
                 <i className="fas fa-arrow-left w-4 text-center" />

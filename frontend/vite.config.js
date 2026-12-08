@@ -20,7 +20,6 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
           'vendor-charts': ['chart.js'],
-          'vendor-docs': ['xlsx', 'mammoth'],
           'vendor-monaco': ['@monaco-editor/react']
         }
       }
