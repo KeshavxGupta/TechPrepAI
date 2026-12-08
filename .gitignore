@@ -1,11 +1,17 @@
 node_modules/
+**/node_modules/
 backend/node_modules/
 frontend/node_modules/
 frontend/dist/
+**/frontend/dist/
 frontend/.vite/
+**/frontend/.vite/
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
+!**/.env.example
 backend/.env
 backend/server/temp/
 .vercel/
