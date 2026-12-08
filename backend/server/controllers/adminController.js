@@ -4,6 +4,8 @@ const QuizResult = require('../models/QuizResult');
 const Placement = require('../models/Placement');
 const Resume = require('../models/Resume');
 const DsaProblem = require('../models/DsaProblem');
+const Interview = require('../models/Interview');
+const InterviewAttempt = require('../models/InterviewAttempt');
 
 // @desc    Get aggregated Admin telemetry and system metrics
 // @route   GET /api/admin/telemetry
@@ -46,6 +48,8 @@ exports.getTelemetry = async (req, res, next) => {
     const totalPlacements = await Placement.countDocuments({ studentEmail: null });
     const totalResumes = await Resume.countDocuments();
     const totalDsaProblems = await DsaProblem.countDocuments();
+    const totalInterviews = await Interview.countDocuments();
+    const totalInterviewAttempts = await InterviewAttempt.countDocuments();
 
     res.status(200).json({
       success: true,
@@ -70,6 +74,10 @@ exports.getTelemetry = async (req, res, next) => {
         },
         resumes: {
           totalResumes
+        },
+        interviews: {
+          total: totalInterviews,
+          totalAttempts: totalInterviewAttempts
         },
         system: {
           nodeVersion: process.version,

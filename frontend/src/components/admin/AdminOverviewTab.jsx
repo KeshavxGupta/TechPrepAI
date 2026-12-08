@@ -16,7 +16,7 @@ export default function AdminOverviewTab({
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Platform Overview &amp; Telemetry</h1>
           <p className="text-xs text-neutral-500 mt-1">
-            Live MongoDB metrics across users, quizzes, placements, DSA, and resumes.
+            Live MongoDB metrics across users, quizzes, mock interviews, placements, DSA, and resumes.
           </p>
         </div>
         <button
@@ -29,7 +29,7 @@ export default function AdminOverviewTab({
         </button>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {[
           {
             label: 'Total Students',
@@ -54,6 +54,12 @@ export default function AdminOverviewTab({
             val: telemetry?.dsa?.totalProblems ?? 0,
             sub: `${telemetry?.resumes?.totalResumes ?? 0} saved resumes`,
             color: 'text-amber-600 dark:text-amber-400',
+          },
+          {
+            label: 'Mock Interviews',
+            val: telemetry?.interviews?.total ?? 0,
+            sub: `${telemetry?.interviews?.totalAttempts ?? 0} student attempts`,
+            color: 'text-indigo-600 dark:text-indigo-400',
           },
         ].map((c) => (
           <div key={c.label} className="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated shadow-sm">

@@ -17,6 +17,7 @@ export default function QuizUserPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [view, setView] = useState('selector'); // selector | instructions | exam | result
   const [quizzes, setQuizzes] = useState([]);
+  const [loadingQuizzes, setLoadingQuizzes] = useState(true);
   const [history, setHistory] = useState([]);
   const [activeQuiz, setActiveQuiz] = useState(null);
 
@@ -42,11 +43,16 @@ export default function QuizUserPage() {
     let cancelled = false;
     const quizIdParam = new URLSearchParams(search).get('quizId');
 
-    TechPrepAPI.getQuizzes().then((res) => {
-      if (!cancelled && res?.success && Array.isArray(res.quizzes)) {
-        setQuizzes(res.quizzes.map((q) => ({ ...q, id: q.customId || q._id || q.id })));
-      }
-    });
+    setLoadingQuizzes(true);
+    TechPrepAPI.getQuizzes()
+      .then((res) => {
+        if (!cancelled && res?.success && Array.isArray(res.quizzes)) {
+          setQuizzes(res.quizzes.map((q) => ({ ...q, id: q.customId || q._id || q.id })));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingQuizzes(false);
+      });
 
     TechPrepAPI.getStudentQuizResults(user.email).then((res) => {
       if (!cancelled && res?.success && Array.isArray(res.results)) {
@@ -189,14 +195,16 @@ export default function QuizUserPage() {
   };
 
   const handleRunQuizCode = async (question) => {
-    const code = answers[qIdx]?.code ?? question.boilerplateCode ?? '';
+    const selectedLang = answers[qIdx]?.language || question.language || 'javascript';
+    const fallbackCode = question.templates?.[selectedLang] ?? question.boilerplateCode ?? '';
+    const code = answers[qIdx]?.code ?? fallbackCode;
     setRunningCode(true);
     try {
       const res = await TechPrepAPI.runDsaCode({
         problemId: question.slug || question.problemSlug || question.problemId || 'two-sum',
         problemTitle: question.title || 'Quiz Coding',
         studentEmail: user.email,
-        language: answers[qIdx]?.language || 'javascript',
+        language: selectedLang,
         code,
         source: 'quiz',
         testCases: question.testCases || []
@@ -206,7 +214,7 @@ export default function QuizUserPage() {
       const passed = result?.status === 'Accepted';
       setAnswers((prev) => ({
         ...prev,
-        [qIdx]: { ...(prev[qIdx] || {}), code, passed }
+        [qIdx]: { ...(prev[qIdx] || {}), language: selectedLang, code, passed }
       }));
     } finally {
       setRunningCode(false);
@@ -287,7 +295,18 @@ export default function QuizUserPage() {
                 <h1 className="text-2xl font-extrabold">Tech Hub Quiz Zone</h1>
                 <p className="text-xs text-neutral-500 mt-1">Select an assessment to start a timed, proctored session.</p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {loadingQuizzes ? (
+                <div className="p-10 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated text-center text-xs text-neutral-500 font-mono">
+                  Loading available quizzes...
+                </div>
+              ) : quizzes.length === 0 ? (
+                <div className="p-12 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-800 bg-surface-elevated text-center space-y-2">
+                  <i className="fas fa-clipboard-question text-3xl text-neutral-400" />
+                  <h3 className="text-sm font-bold">No assessments available yet</h3>
+                  <p className="text-xs text-neutral-500">Quizzes published by your admin team will appear here.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {quizzes.map((q) => (
                   <div
                     key={q.id}
@@ -331,7 +350,8 @@ export default function QuizUserPage() {
                     </button>
                   </div>
                 ))}
-              </div>
+                </div>
+              )}
 
               {history.length > 0 && (
                 <div className="space-y-3">
@@ -424,27 +444,67 @@ export default function QuizUserPage() {
 
                 {(currentQ.questionType || currentQ.type) === 'coding' ? (
                   <div className="space-y-3">
+                    {currentQ.templates && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-mono text-neutral-500">Language</span>
+                        <select
+                          value={answers[qIdx]?.language || currentQ.language || 'javascript'}
+                          onChange={(e) => {
+                            const nextLang = e.target.value;
+                            const nextCode = currentQ.templates?.[nextLang] ?? currentQ.boilerplateCode ?? '';
+                            setAnswers((prev) => ({
+                              ...prev,
+                              [qIdx]: { ...(prev[qIdx] || {}), language: nextLang, code: nextCode, passed: false }
+                            }));
+                          }}
+                          className="px-2.5 py-1 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-surface-secondary text-xs font-mono"
+                        >
+                          {Object.keys(currentQ.templates).map((langKey) => (
+                            <option key={langKey} value={langKey}>
+                              {langKey.toUpperCase()}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                     <textarea
                       rows={10}
-                      value={answers[qIdx]?.code ?? currentQ.boilerplateCode ?? ''}
+                      value={
+                        answers[qIdx]?.code ??
+                        currentQ.templates?.[answers[qIdx]?.language || currentQ.language || 'javascript'] ??
+                        currentQ.boilerplateCode ??
+                        ''
+                      }
                       onChange={(e) =>
                         setAnswers((prev) => ({
                           ...prev,
-                          [qIdx]: { ...(prev[qIdx] || {}), code: e.target.value }
+                          [qIdx]: {
+                            ...(prev[qIdx] || {}),
+                            language: prev[qIdx]?.language || currentQ.language || 'javascript',
+                            code: e.target.value
+                          }
                         }))
                       }
                       className="w-full p-3.5 rounded-xl bg-neutral-950 text-neutral-100 font-mono text-xs border border-neutral-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                     <button
+                      type="button"
                       onClick={() => handleRunQuizCode(currentQ)}
                       disabled={runningCode}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors"
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold transition-colors"
                     >
                       {runningCode ? 'Evaluating...' : 'Run & Verify Code'}
                     </button>
                     {codeOutput && (
-                      <div className="p-3 rounded-xl bg-surface-secondary border border-neutral-200 dark:border-neutral-800 text-xs font-mono">
-                        Status: <strong>{codeOutput.status}</strong>
+                      <div className="p-3 rounded-xl bg-surface-secondary border border-neutral-200 dark:border-neutral-800 text-xs font-mono space-y-1">
+                        <div>
+                          Status:{' '}
+                          <strong className={codeOutput.status === 'Accepted' ? 'text-emerald-500' : 'text-rose-500'}>
+                            {codeOutput.status}
+                          </strong>
+                          {codeOutput.totalCases ? ` (${codeOutput.passedCases || 0}/${codeOutput.totalCases} passed)` : ''}
+                        </div>
+                        {codeOutput.error && <div className="text-rose-400 text-[11px] whitespace-pre-wrap">{codeOutput.error}</div>}
                       </div>
                     )}
                   </div>

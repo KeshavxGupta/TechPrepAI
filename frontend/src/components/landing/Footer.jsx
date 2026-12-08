@@ -7,6 +7,7 @@ const FOOTER_COLUMNS = [
     dot: 'bg-blue-500',
     links: [
       { to: '/dsa-ide', label: 'DSA Code IDE' },
+      { to: '/interviews', label: 'Mock Interviews' },
       { to: '/resume-builder', label: 'ATS Resume Studio' },
       { to: '/placements', label: 'Placement Tracker' },
       { to: '/quiz-user', label: 'Daily MCQ Quizzes' },

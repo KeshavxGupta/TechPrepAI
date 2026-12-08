@@ -42,7 +42,8 @@ function loadTreeSitterScript() {
 
 function resolveWasmUrl(fileName) {
   if (isNodeEnv()) {
-    const base = decodeURIComponent(new URL('./', import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1');
+    const dirHref = new URL(/* @vite-ignore */ '.', import.meta.url).pathname;
+    const base = decodeURIComponent(dirHref).replace(/^\/([A-Za-z]:)/, '$1');
     return `${base}../../../public/wasm/${fileName}`;
   }
   return `/wasm/${fileName}`;
