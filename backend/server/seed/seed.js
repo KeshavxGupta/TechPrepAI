@@ -6,6 +6,7 @@ const User = require('../models/User');
 const Quiz = require('../models/Quiz');
 const Placement = require('../models/Placement');
 const DsaProblem = require('../models/DsaProblem');
+const Interview = require('../models/Interview');
 const EXTRA_DSA_PROBLEMS = require('../data/dsaProblems50');
 const MORE_DSA_PROBLEMS = require('../data/dsaProblemsMore');
 const LEETCODE_200_PROBLEMS = require('../data/dsaProblems200');
@@ -365,6 +366,114 @@ const SEED_DSA_PROBLEMS = [
   }
 ];
 
+const SEED_INTERVIEWS = [
+  {
+    title: 'MERN Full-Stack Developer Round',
+    category: 'MERN',
+    difficulty: 'Medium',
+    durationMinutes: 20,
+    description: 'End-to-end interview covering React state lifecycle, Express middleware, MongoDB schema modeling, and Node.js async internals.',
+    isActive: true,
+    questions: [
+      {
+        topic: 'Node.js Internals',
+        questionText: 'How does the Node.js event loop handle asynchronous I/O, microtasks (Promises), and timers?',
+        sampleAnswer: 'Node.js delegates I/O to libuv; after each call stack and macrotask phase (timers, poll, check), it drains the nextTick and Promise microtask queues before moving to the next phase.'
+      },
+      {
+        topic: 'Express Middleware',
+        questionText: 'What is the difference between application-level middleware and error-handling middleware in Express?',
+        sampleAnswer: 'Application middleware takes (req, res, next), whereas Express error-handling middleware defines four parameters (err, req, res, next) and is invoked when next(err) is called.'
+      },
+      {
+        topic: 'MongoDB & Mongoose',
+        questionText: 'When would you choose embedding documents vs referencing ObjectIds in MongoDB, and how do indexes affect write throughput?',
+        sampleAnswer: 'Embed bounded, tightly coupled 1-to-few data read together; reference unbounded or shared 1-to-many data. Indexes speed up reads via B-trees but add write overhead because each insert/update must update index entries.'
+      },
+      {
+        topic: 'React Rendering',
+        questionText: 'How do you diagnose and prevent unnecessary re-renders in a large React application?',
+        sampleAnswer: 'Use React DevTools Profiler to identify wasted renders, keep state localized, stabilize callbacks/derived objects with useCallback/useMemo where measured, and memoize expensive child components with React.memo.'
+      }
+    ]
+  },
+  {
+    title: 'Frontend React & Browser Architecture',
+    category: 'Frontend',
+    difficulty: 'Medium',
+    durationMinutes: 15,
+    description: 'Focused frontend interview assessing React hooks, browser rendering pipeline, Web Vitals, and state synchronization.',
+    isActive: true,
+    questions: [
+      {
+        topic: 'React Hooks',
+        questionText: 'Why must hooks not be called conditionally, and how can stale closures occur inside useEffect?',
+        sampleAnswer: 'React relies on consistent hook call order across renders to map state slots. Stale closures happen when an effect or callback captures an outdated state variable not included in its dependency array.'
+      },
+      {
+        topic: 'Performance',
+        questionText: 'Explain code splitting in Vite/React using React.lazy and Suspense, and how it improves LCP/TTI.',
+        sampleAnswer: 'React.lazy splits route or heavy feature bundles into separate chunks loaded on demand, shrinking the initial JS payload so the main thread parses less code and renders faster.'
+      },
+      {
+        topic: 'Browser Storage & Auth',
+        questionText: 'Compare HttpOnly cookies, sessionStorage, and in-memory tokens for storing authentication credentials.',
+        sampleAnswer: 'HttpOnly cookies cannot be read by JavaScript (mitigating XSS) and require CSRF protections (SameSite/CSRF tokens), whereas sessionStorage/memory are accessible to JS on the page.'
+      }
+    ]
+  },
+  {
+    title: 'Backend APIs & System Design Basics',
+    category: 'System Design',
+    difficulty: 'Hard',
+    durationMinutes: 25,
+    description: 'Practical backend and architecture interview covering REST API reliability, caching, rate limiting, and horizontal scaling.',
+    isActive: true,
+    questions: [
+      {
+        topic: 'API Reliability',
+        questionText: 'How would you design idempotent POST/PATCH endpoints for payments or quiz submissions under flaky networks?',
+        sampleAnswer: 'Require a client-generated Idempotency-Key header stored atomically with the operation result so retries return the original response instead of creating duplicate records.'
+      },
+      {
+        topic: 'Caching',
+        questionText: 'Explain cache-aside vs write-through caching strategies and how you prevent cache stampedes.',
+        sampleAnswer: 'Cache-aside loads from DB on miss and populates cache; write-through updates cache and DB together. Prevent stampedes with per-key mutex/coalescing, jittered TTLs, or stale-while-revalidate.'
+      },
+      {
+        topic: 'Rate Limiting',
+        questionText: 'Compare token bucket and sliding window log rate limiters for a distributed Express API.',
+        sampleAnswer: 'Token bucket allows controlled bursts with steady refill and O(1) memory per key (usually backed by Redis Lua scripts); sliding window log is exact but stores timestamps per request.'
+      }
+    ]
+  },
+  {
+    title: 'Campus Placement HR & Behavioral Round',
+    category: 'HR',
+    difficulty: 'Easy',
+    durationMinutes: 15,
+    description: 'Structured behavioral mock interview using the STAR framework for ownership, conflict resolution, and project deep-dives.',
+    isActive: true,
+    questions: [
+      {
+        topic: 'Project Ownership',
+        questionText: 'Walk me through the toughest bug or architectural bottleneck you resolved in your recent project.',
+        sampleAnswer: 'Describe the Situation, Task, specific debugging Actions you took (profiling, logs, root cause), and quantifiable Result.'
+      },
+      {
+        topic: 'Team Collaboration',
+        questionText: 'Tell me about a time you disagreed with a teammate on an implementation approach. How did you resolve it?',
+        sampleAnswer: 'Focus on objective trade-offs, listening to their constraints, prototyping or benchmarking options, and aligning around team goals.'
+      },
+      {
+        topic: 'Adaptability',
+        questionText: 'How do you prioritize tasks when multiple project deadlines or evaluation milestones overlap?',
+        sampleAnswer: 'Explain breaking work into critical-path deliverables, communicating risks early, and focusing on high-impact milestones first.'
+      }
+    ]
+  }
+];
+
 async function seedDatabase() {
   console.log('[Seed] Initializing database seeding...');
   await connectDB();
@@ -467,6 +576,17 @@ async function seedDatabase() {
   if (toUpdate.length > 0) {
     await DsaProblem.bulkWrite(toUpdate);
     console.log(`[Seed] Updated testCases on ${toUpdate.length} existing DSA problems.`);
+  }
+
+  // 6. Seed Sample Mock Interviews
+  for (const interview of SEED_INTERVIEWS) {
+    const exists = await Interview.findOne({ title: interview.title });
+    if (!exists) {
+      await Interview.create(interview);
+      console.log(`[Seed] Mock Interview added: ${interview.title}`);
+    } else {
+      console.log(`[Seed] Mock Interview already exists: ${interview.title}`);
+    }
   }
 
   console.log('[Seed] Database seeding completed successfully!');
