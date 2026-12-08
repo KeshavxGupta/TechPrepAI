@@ -461,16 +461,91 @@ async function runTests() {
   }
 
   // --------------------------------------------------
-  // 8. Admin Telemetry
+  // 8. Mock Interviews Module
   // --------------------------------------------------
-  console.log('\n\x1b[36m[Group 8: Admin Telemetry & Metrics]\x1b[0m');
+  console.log('\n\x1b[36m[Group 8: Mock Interviews & Attempts]\x1b[0m');
+  let testInterviewId = null;
+  let testAttemptId = null;
+
+  const createInterviewRes = await request('POST', '/api/interviews', {
+    title: `Automated Test Mock Interview ${testSuffix}`,
+    category: 'MERN',
+    difficulty: 'Medium',
+    durationMinutes: 15,
+    description: 'Automated verification interview template.',
+    isActive: true,
+    questions: [
+      {
+        questionText: 'Explain the event loop in Node.js.',
+        sampleAnswer: 'Single-threaded non-blocking I/O using libuv phases.',
+        topic: 'Node.js'
+      }
+    ]
+  });
+  recordResult('Create Mock Interview', 'POST', '/api/interviews', 201, createInterviewRes, createInterviewRes.data?.success === true);
+  if (createInterviewRes.data?.interview?._id) {
+    testInterviewId = createInterviewRes.data.interview._id;
+  }
+
+  const listInterviewsRes = await request('GET', '/api/interviews?activeOnly=true');
+  recordResult('List Active Mock Interviews', 'GET', '/api/interviews', 200, listInterviewsRes, Array.isArray(listInterviewsRes.data?.interviews));
+
+  if (testInterviewId) {
+    const updateInterviewRes = await request('PUT', `/api/interviews/${testInterviewId}`, {
+      difficulty: 'Hard'
+    });
+    recordResult('Update Mock Interview', 'PUT', '/api/interviews/:id', 200, updateInterviewRes, updateInterviewRes.data?.interview?.difficulty === 'Hard');
+
+    const submitAttemptRes = await request('POST', '/api/interviews/attempts', {
+      interviewId: testInterviewId,
+      interviewTitle: `Automated Test Mock Interview ${testSuffix}`,
+      category: 'MERN',
+      studentName: 'Automated Test Runner',
+      studentEmail: testEmail,
+      answers: [
+        {
+          questionText: 'Explain the event loop in Node.js.',
+          userAnswer: 'It handles async callbacks through libuv phases.'
+        }
+      ],
+      answeredCount: 1,
+      totalQuestions: 1,
+      timeTakenSeconds: 42
+    });
+    recordResult('Submit Mock Interview Attempt', 'POST', '/api/interviews/attempts', 201, submitAttemptRes, submitAttemptRes.data?.success === true);
+    if (submitAttemptRes.data?.attempt?._id) {
+      testAttemptId = submitAttemptRes.data.attempt._id;
+    }
+
+    const userAttemptsRes = await request('GET', `/api/interviews/attempts/user/${encodeURIComponent(testEmail)}`);
+    recordResult('Get User Interview Attempts', 'GET', '/api/interviews/attempts/user/:email', 200, userAttemptsRes, Array.isArray(userAttemptsRes.data?.attempts));
+
+    const allAttemptsRes = await request('GET', '/api/interviews/attempts');
+    recordResult('Get All Interview Attempts', 'GET', '/api/interviews/attempts', 200, allAttemptsRes, Array.isArray(allAttemptsRes.data?.attempts));
+
+    if (testAttemptId) {
+      const feedbackRes = await request('PATCH', `/api/interviews/attempts/${testAttemptId}`, {
+        adminScore: 92,
+        adminFeedback: 'Clear and concise explanation.'
+      });
+      recordResult('Update Interview Attempt Feedback', 'PATCH', '/api/interviews/attempts/:id', 200, feedbackRes, feedbackRes.data?.attempt?.status === 'Reviewed');
+    }
+
+    const deleteInterviewRes = await request('DELETE', `/api/interviews/${testInterviewId}`);
+    recordResult('Delete Mock Interview', 'DELETE', '/api/interviews/:id', 200, deleteInterviewRes, deleteInterviewRes.data?.success === true);
+  }
+
+  // --------------------------------------------------
+  // 9. Admin Telemetry
+  // --------------------------------------------------
+  console.log('\n\x1b[36m[Group 9: Admin Telemetry & Metrics]\x1b[0m');
   const telemetryRes = await request('GET', '/api/admin/telemetry');
   recordResult('Admin Telemetry Dashboard', 'GET', '/api/admin/telemetry', 200, telemetryRes, Boolean(telemetryRes.data?.telemetry?.users));
 
   // --------------------------------------------------
-  // 9. Error Handling / 404 Route
+  // 10. Error Handling / 404 Route
   // --------------------------------------------------
-  console.log('\n\x1b[36m[Group 9: Error Handling & 404 Fallback]\x1b[0m');
+  console.log('\n\x1b[36m[Group 10: Error Handling & 404 Fallback]\x1b[0m');
   const notFoundRes = await request('GET', '/api/nonexistent_test_route_404');
   recordResult('404 Undefined API Route', 'GET', '/api/nonexistent_test_route_404', 404, notFoundRes, notFoundRes.data?.success === false);
 
@@ -486,12 +561,14 @@ async function runTests() {
     const DsaSubmission = require('../server/models/DsaSubmission');
     const PlannerTask = require('../server/models/PlannerTask');
     const Note = require('../server/models/Note');
+    const InterviewAttempt = require('../server/models/InterviewAttempt');
 
     await User.deleteMany({ email: testEmail });
     await QuizResult.deleteMany({ studentEmail: testEmail });
     await DsaSubmission.deleteMany({ studentEmail: testEmail });
     await PlannerTask.deleteMany({ studentEmail: testEmail });
     await Note.deleteMany({ studentEmail: testEmail });
+    await InterviewAttempt.deleteMany({ studentEmail: testEmail });
     console.log('  Cleaned up test artifacts for', testEmail);
     await mongoose.connection.close();
 
