@@ -79,12 +79,12 @@ app.use('/api/planner', require('./server/routes/plannerRoutes'));
 app.use('/api/admin', require('./server/routes/adminRoutes'));
 app.use('/api/interviews', require('./server/routes/interviewRoutes'));
 
-// Static Frontend Hosting (Serving built React SPA from frontend/dist)
+// Static Frontend Hosting (Serving built React + Vite SPA from frontend/dist)
 const fs = require('fs');
 const frontendDistPath = path.join(__dirname, '../frontend/dist');
-const frontendLegacyPath = path.join(__dirname, '../frontend');
-const staticRoot = fs.existsSync(frontendDistPath) ? frontendDistPath : frontendLegacyPath;
-app.use(express.static(staticRoot));
+if (fs.existsSync(frontendDistPath)) {
+  app.use(express.static(frontendDistPath));
+}
 
 // 404 Handler for undefined API routes
 app.use('/api/*', (req, res) => {
@@ -93,7 +93,7 @@ app.use('/api/*', (req, res) => {
 
 // SPA Fallback: serve index.html for client-side React routes
 app.get('*', (req, res) => {
-  const indexFile = path.join(staticRoot, 'index.html');
+  const indexFile = path.join(frontendDistPath, 'index.html');
   if (fs.existsSync(indexFile)) {
     return res.sendFile(indexFile);
   }

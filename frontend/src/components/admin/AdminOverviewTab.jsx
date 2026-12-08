@@ -106,7 +106,7 @@ export default function AdminOverviewTab({
                   <tr key={r._id || i}>
                     <td className="py-2 pr-3 font-mono text-[11px]">{r.studentEmail || r.userEmail || 'Guest'}</td>
                     <td className="py-2 pr-3 font-semibold">{r.quizTitle}</td>
-                    <td className="py-2 pr-3 font-mono">{r.scorePercent}%</td>
+                    <td className="py-2 pr-3 font-mono">{r.percentage ?? r.scorePercent ?? 0}%</td>
                     <td className={`py-2 font-bold ${r.status === 'PASSED' ? 'text-emerald-500' : 'text-rose-500'}`}>
                       {r.status}
                     </td>

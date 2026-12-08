@@ -11,7 +11,7 @@ async function isAdminRequest(req) {
     const auth = req.headers.authorization;
     if (!auth || !auth.startsWith('Bearer ')) return false;
     const token = auth.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'techprep_ai_super_secret_jwt_key_2026_production');
     const user = await User.findById(decoded.id).select('role').lean();
     return user?.role === 'admin';
   } catch {

@@ -17,6 +17,7 @@ const LEGACY_MAP = {
   '/pages/user/placements.html': '/placements',
   '/pages/user/planner.html': '/planner',
   '/pages/user/quiz-user.html': '/quiz-user',
+  '/pages/user/interviews.html': '/interviews',
   '/pages/user/resume-builder.html': '/resume-builder',
   '/pages/admin/admin-hub.html': '/admin',
   '/pages/admin/admin-dsa.html': '/admin/dsa',

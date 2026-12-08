@@ -84,7 +84,7 @@ export default function QuizUserPage() {
 
       if (!forcedFail) {
         questions.forEach((q, idx) => {
-          if (q.type === 'coding') {
+          if ((q.questionType || q.type) === 'coding') {
             if (answers[idx]?.passed) score++;
           } else if (Number(answers[idx]) === Number(q.correctIndex ?? q.correctOption ?? q.answer)) {
             score++;
@@ -193,7 +193,7 @@ export default function QuizUserPage() {
     setRunningCode(true);
     try {
       const res = await TechPrepAPI.runDsaCode({
-        problemId: question.problemSlug || question.problemId || 'two-sum',
+        problemId: question.slug || question.problemSlug || question.problemId || 'two-sum',
         problemTitle: question.title || 'Quiz Coding',
         studentEmail: user.email,
         language: answers[qIdx]?.language || 'javascript',
@@ -419,10 +419,10 @@ export default function QuizUserPage() {
                 </div>
 
                 <div className="text-sm sm:text-base font-semibold leading-relaxed">
-                  {currentQ.question || currentQ.title || currentQ.prompt}
+                  {currentQ.text || currentQ.question || currentQ.title || currentQ.prompt}
                 </div>
 
-                {currentQ.type === 'coding' ? (
+                {(currentQ.questionType || currentQ.type) === 'coding' ? (
                   <div className="space-y-3">
                     <textarea
                       rows={10}
