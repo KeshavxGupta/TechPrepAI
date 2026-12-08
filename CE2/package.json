@@ -1,0 +1,22 @@
+{
+  "name": "techprep-ai",
+  "version": "1.0.0",
+  "description": "TechPrep AI - Full Stack Developer Platform",
+  "scripts": {
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "seed": "npm --prefix backend run seed",
+    "test": "node backend/tests/proctoringSession.test.js",
+    "install:backend": "npm --prefix backend install",
+    "build": "echo Static build ready"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.4.1",
+    "morgan": "^1.10.0"
+  }
+}

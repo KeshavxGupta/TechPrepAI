@@ -1,0 +1,78 @@
+# TechPrepAI
+
+Full Stack Developer Preparation Platform with separate Frontend and Backend architectures.
+
+---
+
+## Project Structure
+
+```text
+TechPrepAI/
+├── frontend/                     # Client-side web application
+│   ├── index.html                # Main landing page
+│   ├── 404.html                  # Error fallback page
+│   ├── css/
+│   │   └── styles.css            # Global CSS styles & design tokens
+│   ├── js/
+│   │   ├── core/                 # Shared runtime (api.js, auth.js, theme.js, ui.js)
+│   │   ├── components/           # UI components (landing, admin, user, dsa, resume)
+│   │   └── features/             # Business modules (admin, user, quiz, dsa, resume, career)
+│   ├── pages/
+│   │   ├── admin/                # Admin dashboards & studio pages
+│   │   ├── user/                 # Student portal (dashboard, dsa-ide, quiz, planner, placements)
+│   │   └── public/               # Public pages (docs, login, signup, privacy, terms)
+│   └── data/                     # Sample quiz datasets
+│
+├── backend/                      # Server-side REST API & database service
+│   ├── server.js                 # Express server & static hosting entry point
+│   ├── package.json              # Backend dependencies (express, mongoose, cors, etc.)
+│   ├── .env                      # Environment config (MONGODB_URI, JWT_SECRET, PORT)
+│   ├── .env.example              # Example environment template
+│   └── server/
+│       ├── config/               # DB connection & multi-language compiler configuration
+│       ├── controllers/          # Request handlers (auth, dsa, quiz, placement, planner)
+│       ├── middleware/           # JWT auth & centralized error handling
+│       ├── models/               # Mongoose schemas (User, Quiz, Placement, DsaProblem, etc.)
+│       ├── routes/               # Express API routes (/api/*)
+│       ├── seed/                 # Database seed scripts
+│       └── services/             # Code compilation & test execution engine
+│
+├── package.json                  # Root orchestration scripts
+├── .gitignore                    # Git ignore rules for node_modules, temp, and .env
+└── README.md                     # Project documentation
+```
+
+---
+
+## Quick Start
+
+### 1. Configure Environment
+In `backend/.env`:
+```env
+PORT=5000
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.xxxx.mongodb.net/techprep_ai?retryWrites=true&w=majority
+JWT_SECRET=techprep_ai_super_secret_jwt_key_2026_production
+NODE_ENV=development
+```
+
+### 2. Run Commands (From Root Directory)
+* **Start Development Server** (with live reload):
+  ```bash
+  npm run dev
+  ```
+* **Seed Database** (Populate initial quizzes, problems & drives):
+  ```bash
+  npm run seed
+  ```
+* **Production Start**:
+  ```bash
+  npm start
+  ```
+
+---
+
+## URLs & Endpoints
+* **Web Frontend**: [http://localhost:5000](http://localhost:5000)
+* **API Health Check**: [http://localhost:5000/api/health](http://localhost:5000/api/health)
+* **DSA IDE**: [http://localhost:5000/pages/user/dsa-ide.html](http://localhost:5000/pages/user/dsa-ide.html)
+* **Quiz Portal**: [http://localhost:5000/pages/user/quiz-user.html](http://localhost:5000/pages/user/quiz-user.html)
