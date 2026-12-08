@@ -207,7 +207,7 @@ export default function PlacementsPage() {
 
       <div className="flex-1 flex flex-col min-h-screen max-w-full overflow-x-hidden">
         <header className="sticky top-0 z-20 bg-surface-primary/85 backdrop-blur-md border-b border-neutral-200/80 dark:border-neutral-800/80 w-full">
-          <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div className="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors">
                 <i className="fas fa-bars" />
@@ -223,7 +223,7 @@ export default function PlacementsPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 onClick={() => setShowArchived((v) => !v)}
                 className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors ${

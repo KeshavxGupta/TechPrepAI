@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Chart from 'chart.js/auto';
 import UserSidebar from '../../components/layout/UserSidebar';
 import DsaIdePage from './DsaIdePage';
@@ -114,7 +114,12 @@ export default function DashboardPage() {
     setActiveTab(id);
     if (id === 'dsa' && !isDsaRoute) navigate('/dsa-ide');
     else if (id === 'resume' && pathname !== '/resume-builder') navigate('/resume-builder');
-    else if (id !== 'dsa' && id !== 'resume' && pathname !== '/dashboard') navigate(`/dashboard?tab=${id}`);
+    else if (id !== 'dsa' && id !== 'resume') {
+      const targetUrl = id === 'quizzes' ? '/dashboard' : `/dashboard?tab=${id}`;
+      if (pathname !== '/dashboard' || search !== (id === 'quizzes' ? '' : `?tab=${id}`)) {
+        navigate(targetUrl, { replace: pathname === '/dashboard' });
+      }
+    }
   };
 
   useEffect(() => {
@@ -143,53 +148,59 @@ export default function DashboardPage() {
     }
   }, [user]);
 
-  useEffect(() => {
+  const loadDashboardData = useCallback(async () => {
     if (!user?.email) return;
-    let cancelled = false;
     setLoading(true);
-
-    Promise.allSettled([
-      TechPrepAPI.getMe(user.email),
-      TechPrepAPI.getQuizzes(),
-      TechPrepAPI.getStudentQuizResults(user.email),
-      TechPrepAPI.getUserDsaSubmissions(user.email),
-      TechPrepAPI.getUserPlacements(user.email),
-      TechPrepAPI.getUserPlannerTasks(user.email),
-      TechPrepAPI.getUserResumes(user.email)
-    ])
-      .then(([meRes, qRes, rRes, dsaRes, plRes, taskRes, resRes]) => {
-        if (cancelled) return;
-        if (meRes.status === 'fulfilled' && meRes.value?.success && meRes.value.user) {
-          setUser({ ...user, ...meRes.value.user });
-        }
-        if (qRes.status === 'fulfilled' && qRes.value?.success && Array.isArray(qRes.value.quizzes)) {
-          setQuizzes(qRes.value.quizzes.map((q) => ({ ...q, id: q.customId || q._id || q.id })));
-        }
-        if (rRes.status === 'fulfilled' && rRes.value?.success && Array.isArray(rRes.value.results)) {
-          setQuizResults(rRes.value.results);
-        }
-        if (dsaRes.status === 'fulfilled' && dsaRes.value?.success && Array.isArray(dsaRes.value.submissions)) {
-          setDsaSubmissions(dsaRes.value.submissions);
-        }
-        if (plRes.status === 'fulfilled' && plRes.value?.success && Array.isArray(plRes.value.placements)) {
-          setPlacements(plRes.value.placements);
-        }
-        if (taskRes.status === 'fulfilled' && taskRes.value?.success && Array.isArray(taskRes.value.tasks)) {
-          setTasks(taskRes.value.tasks);
-        }
-        if (resRes.status === 'fulfilled' && resRes.value?.success && Array.isArray(resRes.value.resumes)) {
-          setResumes(resRes.value.resumes);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
+    try {
+      const [meRes, qRes, rRes, dsaRes, plRes, taskRes, resRes] = await Promise.allSettled([
+        TechPrepAPI.getMe(user.email),
+        TechPrepAPI.getQuizzes(),
+        TechPrepAPI.getStudentQuizResults(user.email),
+        TechPrepAPI.getUserDsaSubmissions(user.email),
+        TechPrepAPI.getUserPlacements(user.email),
+        TechPrepAPI.getUserPlannerTasks(user.email),
+        TechPrepAPI.getUserResumes(user.email)
+      ]);
+      if (meRes.status === 'fulfilled' && meRes.value?.success && meRes.value.user) {
+        setUser({ ...user, ...meRes.value.user });
+      }
+      if (qRes.status === 'fulfilled' && qRes.value?.success && Array.isArray(qRes.value.quizzes)) {
+        setQuizzes(qRes.value.quizzes.map((q) => ({ ...q, id: q.customId || q._id || q.id })));
+      }
+      if (rRes.status === 'fulfilled' && rRes.value?.success && Array.isArray(rRes.value.results)) {
+        setQuizResults(rRes.value.results);
+      }
+      if (dsaRes.status === 'fulfilled' && dsaRes.value?.success && Array.isArray(dsaRes.value.submissions)) {
+        setDsaSubmissions(dsaRes.value.submissions);
+      }
+      if (plRes.status === 'fulfilled' && plRes.value?.success && Array.isArray(plRes.value.placements)) {
+        setPlacements(plRes.value.placements);
+      }
+      if (taskRes.status === 'fulfilled' && taskRes.value?.success && Array.isArray(taskRes.value.tasks)) {
+        setTasks(taskRes.value.tasks);
+      }
+      if (resRes.status === 'fulfilled' && resRes.value?.success && Array.isArray(resRes.value.resumes)) {
+        setResumes(resRes.value.resumes);
+      }
+    } finally {
+      setLoading(false);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.email]);
+
+  useEffect(() => {
+    loadDashboardData();
+  }, [loadDashboardData]);
+
+  useEffect(() => {
+    const onFocus = () => {
+      if (document.visibilityState === 'visible' && user?.email) {
+        loadDashboardData();
+      }
+    };
+    document.addEventListener('visibilitychange', onFocus);
+    return () => document.removeEventListener('visibilitychange', onFocus);
+  }, [loadDashboardData, user?.email]);
 
   const stats = useMemo(() => {
     const totalQuizzes = quizResults.length;
@@ -439,6 +450,16 @@ export default function DashboardPage() {
               </div>
 
               <button
+                type="button"
+                onClick={loadDashboardData}
+                className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs hover:bg-neutral-200/70 dark:hover:bg-neutral-700/70 transition-colors"
+                title="Refresh Dashboard"
+                aria-label="Refresh Dashboard"
+              >
+                <i className={`fas fa-sync-alt ${loading ? 'fa-spin text-blue-500' : 'text-neutral-600 dark:text-neutral-300'}`} />
+              </button>
+
+              <button
                 onClick={toggleTheme}
                 className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs"
                 title="Toggle theme"
@@ -601,7 +622,7 @@ export default function DashboardPage() {
                 </Link>
                 <Link
                   to="/resume-builder"
-                  className="group col-span-2 lg:col-span-1 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-purple-500/50 transition-all"
+                  className="group sm:col-span-2 lg:col-span-1 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-surface-elevated shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-purple-500/50 transition-all"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-semibold text-neutral-500 uppercase">Saved Resumes</span>

@@ -63,6 +63,7 @@ export default function MockInterviewPage() {
   const recognitionRef = useRef(null);
   const submittedRef = useRef(false);
   const startTimeRef = useRef(null);
+  const endTimeRef = useRef(null);
   const qIdxRef = useRef(0);
 
   useEffect(() => {
@@ -168,21 +169,23 @@ export default function MockInterviewPage() {
     [activeInterview, answersMap, showToast, stopSpeechRecognition, user]
   );
 
-  // Live countdown timer during active session
+  // Wall-clock accurate countdown timer during active session
   useEffect(() => {
     if (view !== 'session') return;
-    const id = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(id);
-          submitInterview(true);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    if (!endTimeRef.current) {
+      endTimeRef.current = Date.now() + (Number(activeInterview?.durationMinutes) || 15) * 60 * 1000;
+    }
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+      setTimeLeft(remaining);
+      if (remaining <= 0) {
+        submitInterview(true);
+      }
+    };
+    tick();
+    const id = setInterval(tick, 250);
     return () => clearInterval(id);
-  }, [view, submitInterview]);
+  }, [view, activeInterview?.durationMinutes, submitInterview]);
 
   const startInterviewSession = (interview) => {
     if (!interview?.questions?.length) {
@@ -194,8 +197,10 @@ export default function MockInterviewPage() {
     setActiveInterview(interview);
     setQIdx(0);
     setAnswersMap({});
-    setTimeLeft((Number(interview.durationMinutes) || 15) * 60);
+    const durationSec = (Number(interview.durationMinutes) || 15) * 60;
+    setTimeLeft(durationSec);
     startTimeRef.current = Date.now();
+    endTimeRef.current = startTimeRef.current + durationSec * 1000;
     setView('session');
   };
 
@@ -284,20 +289,28 @@ export default function MockInterviewPage() {
 
       <div className="flex-1 flex flex-col min-h-screen max-w-full overflow-x-hidden">
         {/* Top Header */}
-        <header className="sticky top-0 z-20 bg-surface-primary/90 subtle-glass border-b border-neutral-200 dark:border-neutral-800 w-full">
+        <header className="sticky top-0 z-20 bg-surface-primary/85 backdrop-blur-md border-b border-neutral-200/80 dark:border-neutral-800/80 w-full">
           <div className="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800"
+                className="lg:hidden p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors"
                 aria-label="Open menu"
               >
                 <i className="fas fa-bars" />
               </button>
-              <span className="text-xs font-semibold text-neutral-500 truncate max-w-[200px] sm:max-w-none">
-                {view === 'session' ? `Active Interview • ${activeInterview?.title}` : 'AI & Peer Mock Interview Studio'}
-              </span>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 ring-1 ring-indigo-500/20 flex items-center justify-center shrink-0">
+                  <i className="fas fa-microphone-lines text-xs" />
+                </div>
+                <div className="min-w-0 text-left">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 leading-none">Student Portal</div>
+                  <div className="text-sm font-bold text-neutral-900 dark:text-white truncate max-w-[200px] sm:max-w-none mt-0.5">
+                    {view === 'session' ? `Active Interview • ${activeInterview?.title}` : 'Mock Interview Studio'}
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

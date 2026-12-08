@@ -113,6 +113,22 @@ export function AuthProvider({ children }) {
     return () => clearInterval(id);
   }, []);
 
+  // Silently sync fresh user profile on initial mount after page refresh
+  useEffect(() => {
+    const session = getSessionUser();
+    if (!session?.email) return;
+    TechPrepAPI.getMe(session.email).then((res) => {
+      if (res?.success && res.user) {
+        if (res.user.suspended) {
+          persistUser(null);
+        } else {
+          persistUser({ ...session, ...res.user });
+        }
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{

@@ -33,6 +33,7 @@ export default function QuizUserPage() {
   const submittedRef = useRef(false);
   const lastWarnRef = useRef(0);
   const startTimeRef = useRef(null);
+  const endTimeRef = useRef(null);
 
   useEffect(() => {
     if (!user) navigate('/login', { replace: true });
@@ -129,21 +130,23 @@ export default function QuizUserPage() {
     [activeQuiz, answers, user, warnings]
   );
 
-  // Countdown timer
+  // Wall-clock accurate countdown timer
   useEffect(() => {
     if (view !== 'exam') return;
-    const id = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(id);
-          finishExam('Time Expired');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    if (!endTimeRef.current) {
+      endTimeRef.current = Date.now() + (activeQuiz?.timeLimit || 10) * 60 * 1000;
+    }
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+      setTimeLeft(remaining);
+      if (remaining <= 0) {
+        finishExam('Time Expired');
+      }
+    };
+    tick();
+    const id = setInterval(tick, 250);
     return () => clearInterval(id);
-  }, [view, finishExam]);
+  }, [view, activeQuiz?.timeLimit, finishExam]);
 
   // Proctoring: tab switch / blur / visibilitychange
   useEffect(() => {
@@ -188,8 +191,10 @@ export default function QuizUserPage() {
     setFlags({});
     setWarnings(0);
     setCodeOutput(null);
-    setTimeLeft((activeQuiz.timeLimit || 10) * 60);
+    const limitSec = (activeQuiz.timeLimit || 10) * 60;
+    setTimeLeft(limitSec);
     startTimeRef.current = Date.now();
+    endTimeRef.current = startTimeRef.current + limitSec * 1000;
     document.documentElement.requestFullscreen?.().catch(() => {});
     setView('exam');
   };
@@ -231,13 +236,23 @@ export default function QuizUserPage() {
       <UserSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex-1 flex flex-col min-h-screen max-w-full overflow-x-hidden">
-        <header className="sticky top-0 z-20 bg-surface-primary/90 subtle-glass border-b border-neutral-200 dark:border-neutral-800 w-full">
+        <header className="sticky top-0 z-20 bg-surface-primary/85 backdrop-blur-md border-b border-neutral-200/80 dark:border-neutral-800/80 w-full">
           <div className="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-3">
-              <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800" aria-label="Open menu">
+            <div className="flex items-center gap-3 min-w-0">
+              <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors" aria-label="Open menu">
                 <i className="fas fa-bars" />
               </button>
-              <span className="text-xs font-semibold text-neutral-500">Strict Examination Environment</span>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20 flex items-center justify-center shrink-0">
+                  <i className="fas fa-clipboard-question text-xs" />
+                </div>
+                <div className="min-w-0 text-left">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 leading-none">Student Portal</div>
+                  <div className="text-sm font-bold text-neutral-900 dark:text-white truncate mt-0.5">
+                    {view === 'exam' ? `Proctored Exam • ${activeQuiz?.title}` : 'Tech Hub Quiz Zone'}
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
