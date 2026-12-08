@@ -3,14 +3,12 @@
 ```mermaid
 flowchart TD
     Client["Client / User Code Workspace"] -->|POST /api/dsa/run| Controller["DSA Controller"]
-    Controller --> Validator["Payload Validator & Security Heuristic"]
-    Validator --> Queue["Execution Queue (Worker Pool)"]
-    Queue --> CompilerService["Compiler Service"]
+    Controller --> CompilerService["Compiler Service"]
 
     subgraph Runtimes["Host Toolchains"]
-        CompilerService -->|Node v22.6| JS["Node.js Engine"]
+        CompilerService -->|Node v22| JS["Node.js Engine"]
         CompilerService -->|Python 3.12| PY["Python Engine"]
-        CompilerService -->|GCC 14.2| CPP["G++ 20 Binary"]
+        CompilerService -->|GCC / G++ 20| CPP["G++ Binary"]
         CompilerService -->|OpenJDK 21| JAVA["Adoptium Java VM"]
     end
 
@@ -20,6 +18,6 @@ flowchart TD
 ```
 
 ## Safety Measures
-1. **Process Timeouts**: Each child process is terminated with `SIGKILL` / `taskkill /F /T` after 6000 ms.
-2. **Memory Ceiling**: 512 MB OS limit enforced per process.
-3. **Workspace Isolation**: Each run executes in isolated random subfolders within `temp/executions/`.
+1. **Process Timeouts**: Each child process is terminated after `6000 ms` (`compilerConfig.timeoutMs`).
+2. **Output Limits**: `stdout` and `stderr` are capped at `20,000` characters (`compilerConfig.maxOutputLength`).
+3. **Workspace Isolation**: Each run executes in an isolated temporary subfolder inside `os.tmpdir()/techprepai_executions` and is cleaned up after execution.

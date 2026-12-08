@@ -1,6 +1,6 @@
 # TechPrepAI
 
-Full Stack Developer Preparation Platform with separate Frontend and Backend architectures.
+Full Stack MERN (MongoDB Atlas, Express, React/Vite, Node.js) Developer Preparation Platform for DSA, Mock Interviews, Proctored Quizzes, ATS Resumes & Campus Placements.
 
 ---
 
@@ -8,37 +8,40 @@ Full Stack Developer Preparation Platform with separate Frontend and Backend arc
 
 ```text
 TechPrepAI/
-├── frontend/                     # Client-side web application
-│   ├── index.html                # Main landing page
-│   ├── 404.html                  # Error fallback page
-│   ├── css/
-│   │   └── styles.css            # Global CSS styles & design tokens
-│   ├── js/
-│   │   ├── core/                 # Shared runtime (api.js, auth.js, theme.js, ui.js)
-│   │   ├── components/           # UI components (landing, admin, user, dsa, resume)
-│   │   └── features/             # Business modules (admin, user, quiz, dsa, resume, career)
-│   ├── pages/
-│   │   ├── admin/                # Admin dashboards & studio pages
-│   │   ├── user/                 # Student portal (dashboard, dsa-ide, quiz, planner, placements)
-│   │   └── public/               # Public pages (docs, login, signup, privacy, terms)
-│   └── data/                     # Sample quiz datasets
-│
-├── backend/                      # Server-side REST API & database service
-│   ├── server.js                 # Express server & static hosting entry point
+├── api/
+│   └── index.js                  # Vercel serverless API entry point
+├── frontend/                     # React 19 + Vite + Tailwind CSS client
+│   ├── index.html                # Vite SPA entry HTML
+│   ├── public/wasm/              # Tree-sitter WASM grammars (C++, Java, JS, Python)
+│   ├── src/
+│   │   ├── App.jsx               # Client-side route definitions
+│   │   ├── main.jsx              # React root mount
+│   │   ├── components/           # Landing, layout, and Admin Hub tab components
+│   │   ├── context/              # Auth, Router, Theme, and Toast providers
+│   │   ├── pages/                # Public, Student portal, and Admin pages
+│   │   ├── services/api.js       # Centralized REST API client
+│   │   └── utils/intellisense/   # Tree-sitter AST IntelliSense & diagnostics
+│   └── tests/
+│       └── intellisense.test.mjs # IntelliSense unit test suite
+├── backend/                      # Express REST API & MongoDB Atlas service
+│   ├── server.js                 # Express server, API routes & SPA static host
 │   ├── package.json              # Backend dependencies (express, mongoose, cors, etc.)
-│   ├── .env                      # Environment config (MONGODB_URI, JWT_SECRET, PORT)
 │   ├── .env.example              # Example environment template
+│   ├── tests/
+│   │   └── test_all_endpoints.js # Automated 52-endpoint REST API test suite
 │   └── server/
 │       ├── config/               # DB connection & multi-language compiler configuration
-│       ├── controllers/          # Request handlers (auth, dsa, quiz, placement, planner)
+│       ├── controllers/          # Request handlers (auth, dsa, interviews, quiz, placement, planner, resume, admin)
+│       ├── data/                 # Seeded DSA problem bank (250+ problems)
 │       ├── middleware/           # JWT auth & centralized error handling
-│       ├── models/               # Mongoose schemas (User, Quiz, Placement, DsaProblem, etc.)
+│       ├── models/               # Mongoose schemas (User, Quiz, Interview, Placement, DsaProblem, etc.)
 │       ├── routes/               # Express API routes (/api/*)
-│       ├── seed/                 # Database seed scripts
-│       └── services/             # Code compilation & test execution engine
-│
+│       ├── seed/                 # Database seed script
+│       ├── services/             # Code compilation & test execution engine
+│       └── workers/              # MongoDB Atlas keep-alive worker
+├── docs/                         # API & compiler architecture specs
 ├── package.json                  # Root orchestration scripts
-├── .gitignore                    # Git ignore rules for node_modules, temp, and .env
+├── vercel.json                   # Vercel build & rewrite config
 └── README.md                     # Project documentation
 ```
 
@@ -56,17 +59,26 @@ NODE_ENV=development
 ```
 
 ### 2. Run Commands (From Root Directory)
-* **Start Development Server** (with live reload):
+* **Build Frontend Production Bundle**:
+  ```bash
+  npm run build
+  ```
+* **Start Backend + Built SPA** (with live reload):
   ```bash
   npm run dev
+  ```
+* **Start Frontend Vite Dev Server** (proxies `/api` to port `5000`):
+  ```bash
+  npm run dev:frontend
   ```
 * **Seed Database** (Populate initial quizzes, problems & drives):
   ```bash
   npm run seed
   ```
-* **Run Tests**:
+* **Run Backend & IntelliSense Checks**:
   ```bash
   npm test
+  node --test frontend/tests/intellisense.test.mjs
   ```
 * **Test All API Endpoints**:
   ```bash
@@ -82,8 +94,10 @@ NODE_ENV=development
 ## Key Links & Portals
 * **Web Frontend**: [http://localhost:5000](http://localhost:5000)
 * **API Health Check**: [http://localhost:5000/api/health](http://localhost:5000/api/health)
-* **DSA IDE**: [http://localhost:5000/pages/user/dsa-ide.html](http://localhost:5000/pages/user/dsa-ide.html)
-* **Quiz Portal**: [http://localhost:5000/pages/user/quiz-user.html](http://localhost:5000/pages/user/quiz-user.html)
+* **DSA IDE**: [http://localhost:5000/dsa-ide](http://localhost:5000/dsa-ide)
+* **Quiz Portal**: [http://localhost:5000/quiz-user](http://localhost:5000/quiz-user)
+* **Mock Interviews**: [http://localhost:5000/interviews](http://localhost:5000/interviews)
+* **Admin Hub**: [http://localhost:5000/admin](http://localhost:5000/admin)
 
 ---
 
@@ -135,6 +149,9 @@ Base URLs:
 ### 5. Resumes & ATS Scanner (`/api/resumes`)
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
+| `GET` | `/api/resumes/templates` | List available resume templates |
+| `POST` | `/api/resumes/templates` | Create or update a resume template (Admin) |
+| `DELETE` | `/api/resumes/templates/:id` | Delete a resume template (Admin) |
 | `POST` | `/api/resumes` | Create or update a resume |
 | `POST` | `/api/resumes/scan-ats` | Score resume text against keywords & job descriptions |
 | `GET` | `/api/resumes/user/:email` | Retrieve all resumes for a student |
@@ -145,7 +162,11 @@ Base URLs:
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/dsa/problems` | List all DSA problems |
+| `POST` | `/api/dsa/problems` | Create a new DSA problem (Admin) |
 | `GET` | `/api/dsa/problems/:problemId` | Get problem description, starter code, and test cases |
+| `DELETE` | `/api/dsa/problems/:problemId` | Delete a DSA problem (Admin) |
+| `GET` | `/api/dsa/draft` | Fetch cloud-saved code draft for user/problem/language |
+| `PUT` | `/api/dsa/draft` | Save cloud code draft |
 | `POST` | `/api/dsa/run` | Execute code against test cases in compiler sandbox |
 | `POST` | `/api/dsa/submit` | Submit code solution & record evaluation verdict |
 | `GET` | `/api/dsa/submissions/user/:email` | Retrieve user submissions and solved problem IDs |
@@ -163,7 +184,19 @@ Base URLs:
 | `PATCH` | `/api/planner/notes/:id/pin` | Toggle note pinned status |
 | `DELETE` | `/api/planner/notes/:id` | Delete a study note |
 
-### 8. Admin Telemetry (`/api/admin`)
+### 8. Mock Interviews (`/api/interviews`)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/interviews` | List mock interviews (supports `?activeOnly=true`) |
+| `POST` | `/api/interviews` | Create a mock interview template (Admin) |
+| `PUT` | `/api/interviews/:id` | Update a mock interview template (Admin) |
+| `DELETE` | `/api/interviews/:id` | Delete a mock interview template (Admin) |
+| `GET` | `/api/interviews/attempts` | List all student interview attempts (Admin) |
+| `POST` | `/api/interviews/attempts` | Submit a completed mock interview attempt |
+| `GET` | `/api/interviews/attempts/user/:email` | Get interview attempt history for a student |
+| `PATCH` | `/api/interviews/attempts/:id` | Add admin score & review feedback to an attempt |
+
+### 9. Admin Telemetry (`/api/admin`)
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/admin/telemetry` | Aggregated metrics for users, quizzes, drives, and system health |
@@ -176,6 +209,4 @@ Base URLs:
   ```bash
   npm run test:api
   ```
-  *(Verifies all 44 endpoints against local or deployed server)*
-* **Postman Collection**: Importable collection available at [`docs/techprep_ai_postman_collection.json`](docs/techprep_ai_postman_collection.json).
-* **Testing Guide**: Detailed request payloads and examples in [`docs/POSTMAN_TESTING_GUIDE.md`](docs/POSTMAN_TESTING_GUIDE.md).
+  *(Verifies all 52 endpoints against local or deployed server)*

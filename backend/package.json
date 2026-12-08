@@ -1,7 +1,7 @@
 {
   "name": "techprep-ai",
   "version": "1.0.0",
-  "description": "TechPrep AI - Full Stack Developer Platform for DSA, Resumes & Placements with MERN Backend and Vanilla HTML/CSS/JS Frontend",
+  "description": "TechPrep AI - Full Stack MERN Developer Platform (MongoDB, Express, React/Vite, Node.js) for DSA, Mock Interviews, Resumes & Placements",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
