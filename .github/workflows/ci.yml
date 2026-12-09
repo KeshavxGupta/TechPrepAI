@@ -1,0 +1,42 @@
+name: TechPrep AI CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: FE
+
+    strategy:
+      matrix:
+        node-version: [20.x, 22.x]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+
+    - name: Install Dependencies
+      run: |
+        npm install
+        npm --prefix backend install
+        npm --prefix frontend install
+
+    - name: Run Backend Syntax & Integrity Tests
+      run: |
+        node -c backend/server.js
+        npm test
+
+    - name: Run Frontend Build & IntelliSense Tests
+      run: |
+        npm --prefix frontend run build
+        node --test frontend/tests/intellisense.test.mjs
