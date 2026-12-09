@@ -68,5 +68,3 @@ Ensure **Root Directory** in your Vercel Project Settings is set to `FE`.
 
 - [`docs/API_SPECIFICATION.md`](./docs/API_SPECIFICATION.md)
 - [`docs/COMPILER_ARCHITECTURE.md`](./docs/COMPILER_ARCHITECTURE.md)
-- [`docs/POSTMAN_TESTING_GUIDE.md`](./docs/POSTMAN_TESTING_GUIDE.md)
-- [`docs/techprep_ai_postman_collection.json`](./docs/techprep_ai_postman_collection.json)
