@@ -2,6 +2,8 @@
 
 Full-stack developer preparation platform for DSA practice, mock interviews, quizzes, ATS resume building, and campus placement tracking.
 
+**Live Demo:** [https://tech-prep-ai-three.vercel.app/](https://tech-prep-ai-three.vercel.app/)
+
 ---
 
 ## Repository Structure
